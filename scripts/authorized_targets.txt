@@ -1,0 +1,14 @@
+# Authorized Scan Targets Whitelist
+# ------------------------------------------------------------------
+# One entry per line: an exact IP, a hostname, or a CIDR range.
+# Lines starting with # are comments and are ignored.
+#
+# scanner.py REFUSES to run any scan against a target not listed here.
+# Only add systems you own or have explicit written authorization to test.
+# ------------------------------------------------------------------
+
+# Example entries (replace with your own authorized lab targets):
+# 10.0.1.25
+# 10.0.1.0/24
+# scanme.nmap.org      # Nmap's own public test target (authorized by Nmap.org for testing)
+127.0.0.1
