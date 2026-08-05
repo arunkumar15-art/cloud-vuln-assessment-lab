@@ -1,0 +1,24 @@
+[Unit]
+Description=Cloud-Based Vulnerability Assessment Lab (Gunicorn)
+After=network.target
+
+[Service]
+Type=notify
+User=vulnlab
+Group=vulnlab
+WorkingDirectory=/opt/vuln-lab
+EnvironmentFile=/opt/vuln-lab/.env
+ExecStart=/opt/vuln-lab/venv/bin/gunicorn "backend.app:create_app()" \
+    -c /opt/vuln-lab/docker/gunicorn/gunicorn_config.py
+Restart=always
+RestartSec=5
+
+# Hardening (least privilege, defense in depth)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/vuln-lab/reports /opt/vuln-lab/database /opt/vuln-lab/logs
+
+[Install]
+WantedBy=multi-user.target
