@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — VulnLab{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    <a href="{{ url_for('routes.new_scan') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> New Scan
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body">
+                <div class="small text-uppercase">Total Scans</div>
+                <div class="fs-2 fw-bold">{{ total_scans }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-success h-100">
+            <div class="card-body">
+                <div class="small text-uppercase">Open Ports</div>
+                <div class="fs-2 fw-bold">{{ open_ports }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-secondary h-100">
+            <div class="card-body">
+                <div class="small text-uppercase">Closed Ports</div>
+                <div class="fs-2 fw-bold">{{ closed_ports }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-bg-warning h-100">
+            <div class="card-body">
+                <div class="small text-uppercase">Filtered Ports</div>
+                <div class="fs-2 fw-bold">{{ filtered_ports }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Risk Level Distribution</div>
+            <div class="card-body"><canvas id="riskChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Port State Breakdown</div>
+            <div class="card-body"><canvas id="portChart" height="220"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent Scans</span>
+        <a href="{{ url_for('routes.scan_history') }}" class="small">View all</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Target</th><th>Profile</th><th>Status</th>
+                    <th>Risk</th><th>Started</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for scan in recent_scans %}
+                <tr>
+                    <td>#{{ scan.id }}</td>
+                    <td>{{ scan.target }}</td>
+                    <td>{{ profiles.get(scan.profile, scan.profile) }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if scan.status == 'completed' else ('danger' if scan.status == 'failed' else 'secondary') }}">
+                            {{ scan.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if scan.overall_risk %}
+                        <span class="badge bg-{{ {'Critical':'dark','High':'danger','Medium':'warning','Low':'info','Info':'secondary'}[scan.overall_risk] }}">
+                            {{ scan.overall_risk }}
+                        </span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="small text-muted">{{ scan.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><a href="{{ url_for('routes.scan_details', scan_id=scan.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No scans yet. Start your first authorized scan!</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        initDashboardCharts('{{ url_for("routes.api_dashboard_stats") }}');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Scan History — VulnLab{% endblock %}
+{% block content %}
+
+<h2 class="mb-4"><i class="bi bi-clock-history"></i> Scan History</h2>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="Search by target..." value="{{ search }}">
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            {% for s in ['completed', 'running', 'failed', 'pending'] %}
+                <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s|capitalize }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="risk" class="form-select">
+            <option value="">All risk levels</option>
+            {% for r in ['Critical', 'High', 'Medium', 'Low', 'Info'] %}
+                <option value="{{ r }}" {% if risk_filter == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-funnel"></i> Filter</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr><th>ID</th><th>Target</th><th>Profile</th><th>Status</th><th>Risk</th><th>Started</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for scan in scans %}
+                <tr>
+                    <td>#{{ scan.id }}</td>
+                    <td>{{ scan.target }}</td>
+                    <td>{{ scan.profile }}</td>
+                    <td><span class="badge bg-{{ 'success' if scan.status == 'completed' else ('danger' if scan.status == 'failed' else 'secondary') }}">{{ scan.status }}</span></td>
+                    <td>
+                        {% if scan.overall_risk %}
+                        <span class="badge bg-{{ {'Critical':'dark','High':'danger','Medium':'warning','Low':'info','Info':'secondary'}[scan.overall_risk] }}">{{ scan.overall_risk }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="small text-muted">{{ scan.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><a href="{{ url_for('routes.scan_details', scan_id=scan.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No scans found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('routes.scan_history', page=pagination.prev_num, search=search, status=status_filter, risk=risk_filter) }}">Previous</a>
+        </li>
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+                <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('routes.scan_history', page=p, search=search, status=status_filter, risk=risk_filter) }}">{{ p }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('routes.scan_history', page=pagination.next_num, search=search, status=status_filter, risk=risk_filter) }}">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}
