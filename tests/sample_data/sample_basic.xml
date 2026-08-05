@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -Pn -sV --script vuln -oX scan_test.xml 10.0.1.25" start="1700000000" startstr="Mon Jan  5 10:00:00 2026">
+  <host>
+    <status state="up" reason="user-set"/>
+    <address addr="10.0.1.25" addrtype="ipv4"/>
+    <os>
+      <osmatch name="Linux 5.X" accuracy="95"/>
+    </os>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open" reason="syn-ack"/>
+        <service name="ssh" product="OpenSSH" version="8.9" extrainfo="Ubuntu Linux; protocol 2.0"/>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="open" reason="syn-ack"/>
+        <service name="http" product="nginx" version="1.24.0"/>
+        <script id="http-enum" output="/admin/: Possible admin folder&#10;/backup/: Backup folder"/>
+      </port>
+      <port protocol="tcp" portid="6379">
+        <state state="open" reason="syn-ack"/>
+        <service name="redis" product="Redis" version="7.0.0"/>
+        <script id="vulners" output="CVE-2022-24735  VULNERABLE:  Redis Lua sandbox escape, remote code execution possible"/>
+      </port>
+      <port protocol="tcp" portid="3306">
+        <state state="closed" reason="conn-refused"/>
+        <service name="mysql"/>
+      </port>
+    </ports>
+  </host>
+  <runstats>
+    <finished time="1700000030" timestr="Mon Jan  5 10:00:30 2026" elapsed="30.00" summary="Nmap done"/>
+  </runstats>
+</nmaprun>
