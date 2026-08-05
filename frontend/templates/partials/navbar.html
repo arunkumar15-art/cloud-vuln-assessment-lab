@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body">
+    <div class="container-fluid px-3 px-md-4">
+        <a class="navbar-brand fw-bold" href="{{ url_for('routes.dashboard') }}">
+            <i class="bi bi-shield-lock-fill text-primary"></i> VulnLab
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'routes.dashboard' %}active{% endif %}"
+                       href="{{ url_for('routes.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'routes.new_scan' %}active{% endif %}"
+                       href="{{ url_for('routes.new_scan') }}"><i class="bi bi-plus-circle"></i> New Scan</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'routes.scan_history' %}active{% endif %}"
+                       href="{{ url_for('routes.scan_history') }}"><i class="bi bi-clock-history"></i> History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'routes.reports' %}active{% endif %}"
+                       href="{{ url_for('routes.reports') }}"><i class="bi bi-file-earmark-text"></i> Reports</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item me-lg-2">
+                    <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary" title="Toggle dark mode">
+                        <i class="bi bi-moon-stars-fill"></i>
+                    </button>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ current_user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('routes.settings') }}">
+                            <i class="bi bi-gear"></i> Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                            <i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

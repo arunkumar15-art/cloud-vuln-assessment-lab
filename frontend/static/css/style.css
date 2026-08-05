@@ -1,0 +1,53 @@
+/* Cloud-Based Vulnerability Assessment Lab — Main Stylesheet */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.card {
+    border-radius: 0.75rem;
+    border: 1px solid var(--bs-border-color);
+}
+
+.navbar-brand {
+    letter-spacing: 0.5px;
+}
+
+.table-responsive {
+    border-radius: 0 0 0.75rem 0.75rem;
+    overflow: hidden;
+}
+
+code {
+    word-break: break-all;
+}
+
+/* Risk badges consistent coloring reused across pages */
+.badge {
+    font-weight: 500;
+}
+
+/* Subtle hover lift on stat cards */
+.card.text-bg-primary,
+.card.text-bg-success,
+.card.text-bg-secondary,
+.card.text-bg-warning {
+    transition: transform 0.15s ease-in-out;
+}
+
+.card.text-bg-primary:hover,
+.card.text-bg-success:hover,
+.card.text-bg-secondary:hover,
+.card.text-bg-warning:hover {
+    transform: translateY(-2px);
+}
+
+footer {
+    background: var(--bs-body-bg);
+}

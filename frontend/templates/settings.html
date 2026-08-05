@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Settings — VulnLab{% endblock %}
+{% block content %}
+
+<h2 class="mb-4"><i class="bi bi-gear"></i> Settings</h2>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header">Profile</div>
+            <div class="card-body">
+                <p class="mb-1"><b>Username:</b> {{ current_user.username }}</p>
+                <p class="mb-1"><b>Email:</b> {{ current_user.email }}</p>
+                <p class="mb-0"><b>Member since:</b> {{ current_user.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Preferences</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('routes.settings') }}">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" name="dark_mode" id="darkModeSwitch"
+                               {% if current_user.dark_mode %}checked{% endif %}>
+                        <label class="form-check-label" for="darkModeSwitch">Enable Dark Mode</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Preferences</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

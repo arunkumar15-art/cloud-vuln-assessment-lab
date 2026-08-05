@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Reports — VulnLab{% endblock %}
+{% block content %}
+
+<h2 class="mb-4"><i class="bi bi-file-earmark-text"></i> Reports</h2>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead><tr><th>Scan</th><th>Format</th><th>Generated</th><th></th></tr></thead>
+            <tbody>
+            {% for report in reports %}
+                <tr>
+                    <td><a href="{{ url_for('routes.scan_details', scan_id=report.scan_id) }}">Scan #{{ report.scan_id }}</a></td>
+                    <td><span class="badge bg-info text-uppercase">{{ report.format }}</span></td>
+                    <td class="small text-muted">{{ report.generated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a href="{{ url_for('routes.download_report', report_id=report.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Download
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No reports generated yet. Generate one from a completed scan's detail page.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

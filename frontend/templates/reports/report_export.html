@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scan Report #{{ scan.id }}</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 2rem; color: #212529; }
+    h1 { color: #0d6efd; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #dee2e6; padding: 8px; text-align: left; font-size: 0.9rem; }
+    th { background: #343a40; color: white; }
+    .badge { padding: 3px 8px; border-radius: 4px; color: white; font-size: 0.8rem; }
+    .Critical { background: #7a0d0d; }
+    .High { background: #d9534f; }
+    .Medium { background: #f0ad4e; }
+    .Low { background: #5bc0de; }
+    .Info { background: #6c757d; }
+    footer { margin-top: 2rem; font-size: 0.8rem; color: #6c757d; }
+</style>
+</head>
+<body>
+    <h1>Vulnerability Assessment Report</h1>
+    <table>
+        <tr><th>Scan ID</th><td>{{ scan.id }}</td></tr>
+        <tr><th>Target</th><td>{{ scan.target }}</td></tr>
+        <tr><th>Profile</th><td>{{ scan.profile }}</td></tr>
+        <tr><th>Command</th><td><code>{{ scan.command }}</code></td></tr>
+        <tr><th>Status</th><td>{{ scan.status }}</td></tr>
+        <tr><th>Started</th><td>{{ scan.started_at }}</td></tr>
+        <tr><th>Completed</th><td>{{ scan.completed_at }}</td></tr>
+        <tr><th>OS Detected</th><td>{{ scan.os_name or 'N/A' }} ({{ scan.os_accuracy or 0 }}%)</td></tr>
+        <tr><th>Overall Risk</th><td><span class="badge {{ scan.overall_risk }}">{{ scan.overall_risk or 'N/A' }}</span></td></tr>
+    </table>
+
+    <h2>Open Ports ({{ scan.open_ports|length }})</h2>
+    <table>
+        <tr><th>Port/Proto</th><th>State</th><th>Service</th><th>Product/Version</th></tr>
+        {% for r in scan.open_ports %}
+        <tr>
+            <td>{{ r.port }}/{{ r.protocol }}</td>
+            <td>{{ r.state }}</td>
+            <td>{{ r.service or '-' }}</td>
+            <td>{{ r.product or '' }} {{ r.version or '' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Vulnerabilities & Recommendations</h2>
+    {% for r in scan.open_ports %}
+        {% set findings = vulns_by_result.get(r.id, []) %}
+        {% if findings %}
+        <h3>Port {{ r.port }}/{{ r.protocol }} — {{ r.service or 'unknown' }}</h3>
+        <table>
+            <tr><th>Risk</th><th>Title</th><th>CVE</th><th>Recommendation</th></tr>
+            {% for v in findings %}
+            <tr>
+                <td><span class="badge {{ v.risk_level }}">{{ v.risk_level }}</span></td>
+                <td>{{ v.title }}</td>
+                <td>{{ v.cve_id or '-' }}</td>
+                <td>{{ v.recommendation or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+    {% endfor %}
+
+    <footer>
+        Report generated: {{ scan.generated_at }} UTC — For authorized security testing purposes only.
+    </footer>
+</body>
+</html>

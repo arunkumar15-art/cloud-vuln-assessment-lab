@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}New Scan — VulnLab{% endblock %}
+{% block content %}
+
+<h2 class="mb-4"><i class="bi bi-plus-circle"></i> New Scan</h2>
+
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    Only scan systems you own or have explicit written authorization to test.
+    Targets must be listed in <code>scripts/authorized_targets.txt</code> or the scan will be rejected.
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('routes.new_scan') }}" id="scanForm">
+                    <div class="mb-3">
+                        <label class="form-label">Target (IP address or hostname)</label>
+                        <input type="text" name="target" class="form-control" placeholder="e.g. 10.0.1.25" required>
+                        <div class="form-text">No shell characters allowed. Must be pre-authorized.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Scan Profile</label>
+                        <select name="profile" class="form-select" required>
+                            {% for key, label in profiles.items() %}
+                                <option value="{{ key }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="scanSubmitBtn">
+                        <i class="bi bi-play-fill"></i> Start Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Scan Profiles Reference</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item"><b>Basic</b> — <code>nmap &lt;target&gt;</code></li>
+                <li class="list-group-item"><b>Version Detection</b> — <code>nmap -sV</code></li>
+                <li class="list-group-item"><b>OS Detection</b> — <code>nmap -O</code></li>
+                <li class="list-group-item"><b>Aggressive</b> — <code>nmap -A</code></li>
+                <li class="list-group-item"><b>Full Port</b> — <code>nmap -p-</code></li>
+                <li class="list-group-item"><b>Vulnerability</b> — <code>nmap --script vuln</code></li>
+                <li class="list-group-item"><b>HTTP Enumeration</b> — <code>nmap --script http-enum</code></li>
+                <li class="list-group-item"><b>SSL Enumeration</b> — <code>nmap --script ssl-enum-ciphers -p 443</code></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+{% endblock %}
